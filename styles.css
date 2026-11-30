@@ -231,6 +231,135 @@ textarea {
   text-transform: uppercase;
 }
 
+.eyebrow-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.eyebrow-row .eyebrow {
+  margin: 0;
+}
+
+.help-button {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--teal);
+  color: var(--on-teal);
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.help-button:hover {
+  background: var(--green);
+  color: #fff;
+}
+
+.help-dialog {
+  width: min(680px, calc(100% - 24px));
+  max-height: calc(100vh - 32px);
+  border: 1px solid var(--surface-line);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  padding: 0;
+}
+
+.help-dialog::backdrop {
+  background: rgba(10, 14, 18, 0.55);
+}
+
+.help-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  animation: panel-in 0.2s ease-out;
+}
+
+.help-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  padding: 14px 18px;
+}
+
+.help-body {
+  overflow-y: auto;
+  padding: 4px 18px 20px;
+  line-height: 1.5;
+}
+
+.help-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 4px;
+}
+
+.help-index a {
+  border-radius: 999px;
+  background: var(--pill-bg);
+  color: var(--pill-ink);
+  padding: 4px 10px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.help-body section {
+  scroll-margin-top: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 4px;
+  margin-top: 14px;
+}
+
+.help-body h3 {
+  margin: 10px 0 6px;
+  font-size: 1.02rem;
+}
+
+.help-body p,
+.help-body ul {
+  margin: 0 0 8px;
+}
+
+.help-body ul {
+  padding-left: 20px;
+}
+
+.help-body li + li {
+  margin-top: 4px;
+}
+
+.help-body a {
+  color: var(--green);
+}
+
+.help-tag {
+  border-radius: 999px;
+  color: #fff;
+  padding: 1px 8px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.help-tag.soon {
+  background: var(--orange);
+}
+
+.help-tag.overdue {
+  background: var(--red);
+}
+
 h1,
 h2,
 p {

@@ -24,7 +24,7 @@ Con **Guardar archivo** se descarga una copia en JSON con todos los coches, y co
 | `index.html` | Estructura de la página |
 | `styles.css` | Estilos |
 | `app.js` | Lógica: guardar, editar, buscar, exportar e importar |
-| `config.js` | Ajustes propios de cada rama: imagen del coche por defecto (Daewoo en `main`, Opel en `pablo`) |
+| `config.js` | Ajustes propios de cada rama: imagen del coche por defecto (Daewoo en `main`, Opel en `pablo`, Fiat en `Raquel`) |
 | `manifest.webmanifest` | Nombre, colores e iconos de la app instalada |
 | `service-worker.js` | Caché para el uso sin conexión |
 | `icon*.png`, `icon.svg`, `apple-touch-icon.png` | Iconos |
@@ -34,11 +34,11 @@ Con **Guardar archivo** se descarga una copia en JSON con todos los coches, y co
 
 Es una web estática sin dependencias ni compilación: basta con subir los cambios a la rama que GitHub Pages tiene configurada para publicar.
 
-Cada vez que se cambie algún archivo, sube la versión de `CACHE_NAME` en `service-worker.js` (`mi-coche-v7` → `mi-coche-v8`…) para que los móviles donde ya está instalada descarguen la versión nueva.
+Cada vez que se cambie algún archivo, sube la versión de `CACHE_NAME` en `service-worker.js` (`mi-coche-v8` → `mi-coche-v9`…) para que los móviles donde ya está instalada descarguen la versión nueva.
 
 ## Ramas
 
-`main` y `pablo` tienen el mismo código salvo `config.js`. Al mergear una en otra, git puede traer el `config.js` de la otra rama sin avisar, así que mergea sin confirmar y recupera el de la rama actual:
+`main`, `pablo` y `Raquel` tienen el mismo código salvo `config.js`. Al mergear una en otra, git puede traer el `config.js` de la otra rama sin avisar, así que mergea sin confirmar y recupera el de la rama actual:
 
 ```
 git merge --no-ff --no-commit otra-rama

@@ -4,7 +4,7 @@ const LEGACY_RECORDS_KEY = "car-maintenance-records";
 const LEGACY_VEHICLE_KEY = "car-maintenance-vehicle";
 const LEGACY_LOGO_KEY = "car-maintenance-logo";
 
-const LOGOS = ["car-logo.png", "opel-logo.png"];
+const LOGOS = ["car-logo.png", "opel-logo.png", "fiat-logo.jpg"];
 // Un aviso se marca como "cercano" si faltan estos días o kilómetros, o menos.
 const SOON_DAYS = 30;
 const SOON_KM = 1000;
@@ -65,6 +65,34 @@ const expandedIds = new Set();
 dateInput.value = toInputDate(new Date());
 renderCar();
 render();
+
+// ---------- Ayuda ----------
+
+const helpDialog = document.querySelector("#helpDialog");
+
+document.querySelector("#openHelp").addEventListener("click", () => {
+  helpDialog.showModal();
+  helpDialog.querySelector(".help-body").scrollTop = 0;
+});
+
+document.querySelector("#closeHelp").addEventListener("click", () => helpDialog.close());
+
+// Cierra al pulsar fuera de la ventana (en el fondo oscurecido).
+helpDialog.addEventListener("click", (event) => {
+  if (event.target === helpDialog) helpDialog.close();
+});
+
+// Los enlaces del índice desplazan dentro de la ayuda sin cambiar la dirección de la página.
+helpDialog.querySelectorAll('a[href^="#help-"]').forEach((link) => {
+  link.addEventListener("click", (event) => {
+    event.preventDefault();
+    const body = helpDialog.querySelector(".help-body");
+    const section = helpDialog.querySelector(link.getAttribute("href"));
+    if (!section) return;
+    const top = section.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - 8;
+    body.scrollTo({ top, behavior: "smooth" });
+  });
+});
 
 // ---------- Coches ----------
 

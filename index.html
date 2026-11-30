@@ -19,7 +19,10 @@
     <main class="app-shell">
       <section class="topbar" aria-label="Resumen del coche">
         <div>
-          <p class="eyebrow">Registro personal</p>
+          <div class="eyebrow-row">
+            <button class="help-button" id="openHelp" type="button" title="Ayuda" aria-label="Abrir la ayuda" aria-haspopup="dialog">?</button>
+            <p class="eyebrow">Registro personal</p>
+          </div>
           <h1>Mantenimiento de mi coche</h1>
         </div>
         <div class="vehicle-card">
@@ -41,6 +44,7 @@
                 <select id="carLogo">
                   <option value="car-logo.png">Daewoo</option>
                   <option value="opel-logo.png">Opel</option>
+                  <option value="fiat-logo.jpg">Fiat</option>
                 </select>
               </label>
               <div class="car-settings-actions">
@@ -212,6 +216,104 @@
         </div>
       </section>
     </main>
+
+    <dialog class="help-dialog" id="helpDialog" aria-labelledby="helpTitle">
+      <div class="help-header">
+        <h2 id="helpTitle">Cómo usar la app</h2>
+        <button class="icon-button" id="closeHelp" type="button" title="Cerrar" aria-label="Cerrar la ayuda">
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+
+      <div class="help-body">
+        <nav class="help-index" aria-label="Apartados de la ayuda">
+          <a href="#help-start">Empezar</a>
+          <a href="#help-record">Registrar</a>
+          <a href="#help-alerts">Avisos</a>
+          <a href="#help-history">Historial</a>
+          <a href="#help-cars">Varios coches</a>
+          <a href="#help-spending">Gastos</a>
+          <a href="#help-backup">Copias</a>
+          <a href="#help-install">Instalar</a>
+        </nav>
+
+        <section id="help-start">
+          <h3>Empezar</h3>
+          <p>Escribe el nombre de tu coche en el campo <strong>Coche</strong>, arriba a la derecha. Para cambiar la imagen, pulsa sobre ella y elige otra en <strong>Imagen</strong>.</p>
+          <p>Arriba tienes un resumen del coche: gasto total, fecha de la última revisión, el próximo aviso y el número de registros.</p>
+        </section>
+
+        <section id="help-record">
+          <h3>Registrar un mantenimiento</h3>
+          <p>Pulsa <strong>+ Nuevo mantenimiento</strong> en el historial y rellena los datos:</p>
+          <ul>
+            <li><strong>Fecha</strong> y <strong>Kilómetros</strong> que marcaba el coche (obligatorios).</li>
+            <li><strong>Tipo</strong> de intervención, <strong>Coste</strong> y <strong>Taller o lugar</strong>.</li>
+            <li><strong>Próximo aviso</strong>: una fecha, unos kilómetros o las dos cosas (ver <a href="#help-alerts">Avisos</a>).</li>
+            <li><strong>Notas</strong>: piezas cambiadas, referencias o cualquier observación.</li>
+          </ul>
+          <p>Pulsa <strong>Guardar</strong>. Con <strong>↺</strong> se vacía el formulario y con <strong>×</strong> se cierra sin guardar.</p>
+          <p>Si los kilómetros son menos que los de un mantenimiento anterior (o más que los de uno posterior), la app te avisa por si es una errata.</p>
+        </section>
+
+        <section id="help-alerts">
+          <h3>Avisos</h3>
+          <p>Cada mantenimiento puede llevar un aviso para la próxima vez:</p>
+          <ul>
+            <li><strong>Fecha</strong>: el día en que toca de nuevo (por ejemplo, la próxima ITV).</li>
+            <li><strong>Dentro de (km)</strong>: los kilómetros que pueden pasar desde ese mantenimiento. Por ejemplo, un cambio de aceite a 200.000 km con aviso dentro de 7.500 km avisa al llegar a 207.500 km. Debajo del campo se muestra a qué kilómetros avisará.</li>
+          </ul>
+          <p>Los kilómetros actuales son los del registro con más kilómetros. Cuando haces un mantenimiento nuevo de un tipo, el aviso del anterior de ese tipo deja de contar.</p>
+          <p>El panel <strong>Avisos</strong> aparece encima del historial cuando hay algo pendiente:</p>
+          <ul>
+            <li><span class="help-tag soon">Próximo</span> faltan 30 días o menos, o 1.000 km o menos.</li>
+            <li><span class="help-tag overdue">Vencido</span> la fecha ya pasó o se han superado los kilómetros.</li>
+          </ul>
+          <p>El botón <strong>Registrar</strong> de cada aviso abre el formulario con ese tipo elegido y el mismo intervalo de km que la última vez.</p>
+        </section>
+
+        <section id="help-history">
+          <h3>Historial</h3>
+          <ul>
+            <li>Usa <strong>Buscar</strong> para encontrar registros por tipo, taller, notas o kilómetros, y el desplegable para ver solo un tipo.</li>
+            <li>Toca un registro para ver el taller, los avisos y las notas.</li>
+            <li><strong>✎</strong> edita el registro y <strong>×</strong> lo borra (pide confirmación y no se puede deshacer).</li>
+          </ul>
+        </section>
+
+        <section id="help-cars">
+          <h3>Varios coches</h3>
+          <p>Pulsa la imagen del coche y luego <strong>+ Añadir coche</strong>. Cada coche tiene su nombre, su imagen y su propio historial, avisos y gastos.</p>
+          <p>Con más de un coche aparece arriba un selector para cambiar de uno a otro. Para quitar un coche, ábrelo, pulsa su imagen y elige <strong>Borrar este coche</strong>: se borran también todos sus mantenimientos.</p>
+        </section>
+
+        <section id="help-spending">
+          <h3>Gastos</h3>
+          <p>Pulsa <strong>Gastos</strong>, debajo del historial, para ver el total, la media al año y lo gastado por año y por tipo de intervención en el coche abierto.</p>
+        </section>
+
+        <section id="help-backup">
+          <h3>Copias de seguridad</h3>
+          <p>Los datos se guardan solo en este navegador y no se envían a ningún sitio. Si se borran los datos del navegador o cambias de móvil, se pierden, así que conviene guardar copias:</p>
+          <ul>
+            <li><strong>Guardar archivo</strong> descarga una copia con todos los coches.</li>
+            <li><strong>Cargar archivo</strong> recupera una copia en este u otro navegador. Reemplaza los datos que haya.</li>
+            <li><strong>Exportar CSV</strong> genera una tabla para abrir en Excel. Sirve para consultar, pero no se puede volver a cargar.</li>
+          </ul>
+          <p>Debajo de los botones se ve la fecha de la última copia. Si llevas 14 días con cambios sin copia, la app te lo recuerda en el panel de avisos.</p>
+        </section>
+
+        <section id="help-install">
+          <h3>Instalar en el móvil</h3>
+          <ul>
+            <li><strong>Android (Chrome):</strong> menú ⋮ y <em>Instalar app</em> o <em>Añadir a pantalla de inicio</em>.</li>
+            <li><strong>iPhone (Safari):</strong> botón <em>Compartir</em> y <em>Añadir a pantalla de inicio</em>.</li>
+          </ul>
+          <p>Una vez instalada funciona sin conexión. Cuando hay una versión nueva, se carga sola al abrirla con conexión.</p>
+          <p>La app se pone en modo oscuro automáticamente si el móvil o el ordenador lo tienen activado.</p>
+        </section>
+      </div>
+    </dialog>
 
     <script src="config.js"></script>
     <script src="app.js"></script>

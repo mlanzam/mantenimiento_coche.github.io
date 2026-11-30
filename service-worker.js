@@ -1,5 +1,5 @@
 // Sube este número cada vez que publiques cambios para forzar la actualización.
-const CACHE_NAME = "mi-coche-v7";
+const CACHE_NAME = "mi-coche-v8";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -13,6 +13,7 @@ const APP_FILES = [
   "./apple-touch-icon.png",
   "./assets/car-logo.png",
   "./assets/opel-logo.png",
+  "./assets/fiat-logo.jpg",
 ];
 
 self.addEventListener("install", (event) => {

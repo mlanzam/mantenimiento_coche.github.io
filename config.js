@@ -2,5 +2,5 @@
 // al mergear entre ramas, conserva el valor de la rama de destino.
 
 // Imagen que se muestra mientras no se elija otra en la app.
-// Valores posibles: "car-logo.png" (Daewoo) u "opel-logo.png" (Opel).
+// Valores posibles: "car-logo.png" (Daewoo), "opel-logo.png" (Opel) o "fiat-logo.jpg" (Fiat).
 const DEFAULT_LOGO = "car-logo.png";
