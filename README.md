@@ -1,1 +1,34 @@
-# mantenimiento_coche.github.io
+# Mantenimiento de mi coche
+
+App web para móvil (PWA) para llevar el registro del mantenimiento del coche: fecha, kilómetros, tipo de intervención, taller, coste, próximo aviso y notas.
+
+**App publicada:** https://mlanzam.github.io/mantenimiento_coche.github.io/
+
+## Cómo instalarla en el móvil
+
+- **Android (Chrome):** abre el enlace y pulsa *Instalar app* o *Añadir a pantalla de inicio* en el menú ⋮.
+- **iPhone (Safari):** abre el enlace, pulsa *Compartir* y luego *Añadir a pantalla de inicio*.
+
+Después funciona sin conexión.
+
+## Datos
+
+Los registros se guardan solo en el navegador del dispositivo (`localStorage`); no se envían a ningún servidor. Con **Guardar archivo** se descarga una copia en JSON, y con **Cargar archivo** se recupera en otro móvil o navegador. Conviene hacer una copia de vez en cuando: si se borran los datos del navegador, se pierde el historial.
+
+## Estructura
+
+| Archivo | Qué contiene |
+| --- | --- |
+| `index.html` | Estructura de la página |
+| `styles.css` | Estilos |
+| `app.js` | Lógica: guardar, editar, buscar, exportar e importar |
+| `manifest.webmanifest` | Nombre, colores e iconos de la app instalada |
+| `service-worker.js` | Caché para el uso sin conexión |
+| `icon*.png`, `icon.svg`, `apple-touch-icon.png` | Iconos |
+| `assets/` | Logos |
+
+## Publicar cambios
+
+Es una web estática sin dependencias ni compilación: basta con subir los cambios a la rama que GitHub Pages tiene configurada para publicar.
+
+Cada vez que se cambie algún archivo, sube la versión de `CACHE_NAME` en `service-worker.js` (`mi-coche-v2` → `mi-coche-v3`…) para que los móviles donde ya está instalada descarguen la versión nueva.
