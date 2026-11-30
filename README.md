@@ -13,7 +13,9 @@ Después funciona sin conexión.
 
 ## Datos
 
-Los registros se guardan solo en el navegador del dispositivo (`localStorage`); no se envían a ningún servidor. Con **Guardar archivo** se descarga una copia en JSON, y con **Cargar archivo** se recupera en otro móvil o navegador. Conviene hacer una copia de vez en cuando: si se borran los datos del navegador, se pierde el historial.
+Los registros se guardan solo en el navegador del dispositivo (`localStorage`); no se envían a ningún servidor. Se pueden llevar varios coches: pulsa la imagen del coche para cambiarla, añadir otro coche o borrarlo.
+
+Con **Guardar archivo** se descarga una copia en JSON con todos los coches, y con **Cargar archivo** se recupera en otro móvil o navegador (un archivo de la versión anterior, de un solo coche, reemplaza el coche que esté abierto). **Exportar CSV** genera una tabla para Excel que no se puede volver a cargar. Si pasan 14 días con cambios sin copia, la app lo recuerda en el panel de avisos.
 
 ## Estructura
 
@@ -32,7 +34,7 @@ Los registros se guardan solo en el navegador del dispositivo (`localStorage`); 
 
 Es una web estática sin dependencias ni compilación: basta con subir los cambios a la rama que GitHub Pages tiene configurada para publicar.
 
-Cada vez que se cambie algún archivo, sube la versión de `CACHE_NAME` en `service-worker.js` (`mi-coche-v5` → `mi-coche-v6`…) para que los móviles donde ya está instalada descarguen la versión nueva.
+Cada vez que se cambie algún archivo, sube la versión de `CACHE_NAME` en `service-worker.js` (`mi-coche-v6` → `mi-coche-v7`…) para que los móviles donde ya está instalada descarguen la versión nueva.
 
 ## Ramas
 

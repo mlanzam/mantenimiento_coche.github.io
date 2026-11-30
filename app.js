@@ -1,18 +1,28 @@
-const STORAGE_KEY = "car-maintenance-records";
-const VEHICLE_KEY = "car-maintenance-vehicle";
-const LOGO_KEY = "car-maintenance-logo";
+const STATE_KEY = "car-maintenance-state";
+// Claves de la versión anterior (un solo coche); se leen una vez para migrar.
+const LEGACY_RECORDS_KEY = "car-maintenance-records";
+const LEGACY_VEHICLE_KEY = "car-maintenance-vehicle";
+const LEGACY_LOGO_KEY = "car-maintenance-logo";
+
 const LOGOS = ["car-logo.png", "opel-logo.png"];
 // Un aviso se marca como "cercano" si faltan estos días o kilómetros, o menos.
 const SOON_DAYS = 30;
 const SOON_KM = 1000;
+// Se recomienda guardar archivo si hay cambios sin copia desde hace estos días.
+const BACKUP_DAYS = 14;
 
 const form = document.querySelector("#maintenanceForm");
 const recordId = document.querySelector("#recordId");
 const vehicleName = document.querySelector("#vehicleName");
+const vehicleNameLabel = document.querySelector("#vehicleNameLabel");
+const carSelect = document.querySelector("#carSelect");
+const carSelectField = document.querySelector("#carSelectField");
 const carLogo = document.querySelector("#carLogo");
 const carLogoImage = document.querySelector("#carLogoImage");
 const carLogoButton = document.querySelector("#carLogoButton");
-const carLogoField = document.querySelector("#carLogoField");
+const carSettings = document.querySelector("#carSettings");
+const addCarButton = document.querySelector("#addCar");
+const deleteCarButton = document.querySelector("#deleteCar");
 const dateInput = document.querySelector("#date");
 const kilometersInput = document.querySelector("#kilometers");
 const typeInput = document.querySelector("#type");
@@ -32,7 +42,11 @@ const workspace = document.querySelector("#workspace");
 const formPanel = document.querySelector("#formPanel");
 const openFormButton = document.querySelector("#openForm");
 const closeFormButton = document.querySelector("#closeForm");
+const spendingHint = document.querySelector("#spendingHint");
+const spendingBody = document.querySelector("#spendingBody");
+const backupStatus = document.querySelector("#backupStatus");
 const exportDataButton = document.querySelector("#exportData");
+const exportCsvButton = document.querySelector("#exportCsv");
 const importDataButton = document.querySelector("#importData");
 const importFileInput = document.querySelector("#importFile");
 
@@ -42,29 +56,105 @@ const nextReminder = document.querySelector("#nextReminder");
 const recordCount = document.querySelector("#recordCount");
 const emptyHint = document.querySelector("#emptyHint");
 
-let records = loadRecords();
+const state = loadState();
+let records = activeCar().records;
 const expandedIds = new Set();
 
 dateInput.value = toInputDate(new Date());
-vehicleName.value = localStorage.getItem(VEHICLE_KEY) || "";
-setLogo(localStorage.getItem(LOGO_KEY));
+renderCar();
 render();
 
-carLogo.addEventListener("change", () => {
-  setLogo(carLogo.value);
-  localStorage.setItem(LOGO_KEY, carLogo.value);
-  showLogoPicker(false);
-});
+// ---------- Coches ----------
 
 carLogoButton.addEventListener("click", () => {
-  showLogoPicker(carLogoField.hidden);
+  showCarSettings(carSettings.hidden);
 });
 
-function showLogoPicker(show) {
-  carLogoField.hidden = !show;
+carLogo.addEventListener("change", () => {
+  activeCar().logo = carLogo.value;
+  saveState();
+  renderCar();
+  showCarSettings(false);
+});
+
+vehicleName.addEventListener("input", () => {
+  activeCar().name = vehicleName.value.trim();
+  saveState();
+  renderCarSelect();
+});
+
+carSelect.addEventListener("change", () => switchCar(carSelect.value));
+
+addCarButton.addEventListener("click", () => {
+  const car = { id: crypto.randomUUID(), name: "", logo: defaultLogo(), records: [] };
+  state.cars.push(car);
+  switchCar(car.id);
+  showCarSettings(false);
+  vehicleName.focus();
+});
+
+deleteCarButton.addEventListener("click", () => {
+  if (state.cars.length < 2) return;
+  const car = activeCar();
+  const count = car.records.length;
+  const detail = count === 1 ? " y su mantenimiento" : count ? ` y sus ${formatNumber(count)} mantenimientos` : "";
+  if (!confirm(`¿Borrar "${carLabel(car)}"${detail}? No se puede deshacer.`)) return;
+  state.cars = state.cars.filter((item) => item.id !== car.id);
+  showCarSettings(false);
+  switchCar(state.cars[0].id);
+});
+
+function showCarSettings(show) {
+  carSettings.hidden = !show;
   carLogoButton.setAttribute("aria-expanded", String(show));
   if (show) carLogo.focus();
 }
+
+function switchCar(id) {
+  state.activeId = id;
+  records = activeCar().records;
+  saveState();
+  expandedIds.clear();
+  searchInput.value = "";
+  typeFilter.value = "Todos";
+  resetForm();
+  closeForm();
+  renderCar();
+  render();
+}
+
+function activeCar() {
+  return state.cars.find((car) => car.id === state.activeId) || state.cars[0];
+}
+
+function carLabel(car) {
+  return car.name || "Coche sin nombre";
+}
+
+function defaultLogo() {
+  return typeof DEFAULT_LOGO !== "undefined" && LOGOS.includes(DEFAULT_LOGO) ? DEFAULT_LOGO : LOGOS[0];
+}
+
+function renderCar() {
+  const car = activeCar();
+  vehicleName.value = car.name;
+  carLogo.value = car.logo;
+  carLogoImage.src = `assets/${car.logo}`;
+  const several = state.cars.length > 1;
+  carSelectField.hidden = !several;
+  deleteCarButton.hidden = !several;
+  vehicleNameLabel.textContent = several ? "Nombre" : "Coche";
+  renderCarSelect();
+}
+
+function renderCarSelect() {
+  carSelect.innerHTML = state.cars
+    .map((car) => `<option value="${escapeHtml(car.id)}">${escapeHtml(carLabel(car))}</option>`)
+    .join("");
+  carSelect.value = activeCar().id;
+}
+
+// ---------- Mantenimientos ----------
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
@@ -91,14 +181,10 @@ form.addEventListener("submit", (event) => {
     ? records.map((item) => (item.id === record.id ? record : item))
     : [record, ...records];
 
-  saveRecords();
+  saveState();
   resetForm();
   closeForm();
   render();
-});
-
-vehicleName.addEventListener("input", () => {
-  localStorage.setItem(VEHICLE_KEY, vehicleName.value.trim());
 });
 
 searchInput.addEventListener("input", render);
@@ -113,6 +199,7 @@ closeFormButton.addEventListener("click", () => {
   closeForm();
 });
 exportDataButton.addEventListener("click", exportDataFile);
+exportCsvButton.addEventListener("click", exportCsvFile);
 importDataButton.addEventListener("click", () => importFileInput.click());
 importFileInput.addEventListener("change", importDataFile);
 
@@ -121,6 +208,10 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
 }
 
 alertList.addEventListener("click", (event) => {
+  if (event.target.closest("button[data-backup]")) {
+    exportDataFile();
+    return;
+  }
   const button = event.target.closest("button[data-type]");
   if (!button) return;
   resetForm();
@@ -154,38 +245,122 @@ tableBody.addEventListener("click", (event) => {
     const label = `${item.type} del ${formatDate(item.date)}`;
     if (!confirm(`¿Borrar el mantenimiento "${label}"? No se puede deshacer.`)) return;
     records = records.filter((record) => record.id !== item.id);
-    saveRecords();
+    saveState();
     render();
   }
 });
 
-function loadRecords() {
+// ---------- Guardado en el navegador ----------
+
+function loadState() {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    const saved = JSON.parse(localStorage.getItem(STATE_KEY));
+    const cars = Array.isArray(saved?.cars) ? saved.cars.map(normalizeCar).filter(Boolean) : [];
+    if (cars.length) {
+      return {
+        activeId: cars.some((car) => car.id === saved.activeId) ? saved.activeId : cars[0].id,
+        cars,
+        lastExportAt: saved.lastExportAt || null,
+        dirtySince: saved.dirtySince || null,
+      };
+    }
   } catch {
-    return [];
+    // Datos dañados: se empieza de cero (o desde la versión anterior).
   }
+  return migrateLegacyState();
 }
 
-function saveRecords() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+// Convierte los datos de la versión de un solo coche en el primer coche.
+function migrateLegacyState() {
+  let legacyRecords = [];
+  try {
+    legacyRecords = (JSON.parse(localStorage.getItem(LEGACY_RECORDS_KEY)) || []).map(normalizeRecord).filter(Boolean);
+  } catch {
+    legacyRecords = [];
+  }
+  const car = normalizeCar({
+    id: crypto.randomUUID(),
+    name: localStorage.getItem(LEGACY_VEHICLE_KEY) || "",
+    logo: localStorage.getItem(LEGACY_LOGO_KEY),
+    records: legacyRecords,
+  });
+  const migrated = {
+    activeId: car.id,
+    cars: [car],
+    lastExportAt: null,
+    dirtySince: legacyRecords.length ? new Date().toISOString() : null,
+  };
+  localStorage.setItem(STATE_KEY, JSON.stringify(migrated));
+  return migrated;
 }
+
+// Guarda todo. "changed" indica que hay datos nuevos que aún no están en un archivo.
+function saveState(changed = true) {
+  activeCar().records = records;
+  if (changed && !state.dirtySince) state.dirtySince = new Date().toISOString();
+  localStorage.setItem(STATE_KEY, JSON.stringify(state));
+}
+
+// ---------- Archivos ----------
 
 function exportDataFile() {
+  saveState(false);
   const data = {
-    version: 1,
+    version: 2,
     exportedAt: new Date().toISOString(),
-    vehicleName: vehicleName.value.trim(),
-    logo: carLogo.value,
-    records,
+    activeId: state.activeId,
+    cars: state.cars,
   };
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-  const link = document.createElement("a");
-  const today = toInputDate(new Date());
-  const cleanVehicleName = (data.vehicleName || "mi-coche").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  downloadFile(`${exportBaseName()}.json`, JSON.stringify(data, null, 2), "application/json");
+  state.lastExportAt = data.exportedAt;
+  state.dirtySince = null;
+  saveState(false);
+  render();
+}
 
+function exportCsvFile() {
+  const header = ["Coche", "Fecha", "Tipo", "Kilómetros", "Taller o lugar", "Coste (€)", "Próximo aviso (fecha)", "Próximo aviso (km)", "Notas"];
+  const rows = state.cars.flatMap((car) =>
+    [...car.records]
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .map((record) => [
+        carLabel(car),
+        record.date,
+        record.type,
+        record.kilometers || "",
+        record.place,
+        Number(record.cost || 0).toFixed(2).replace(".", ","),
+        record.nextDate,
+        record.nextKm || "",
+        record.notes,
+      ]),
+  );
+  // Punto y coma y coma decimal, como espera Excel en español; BOM para los acentos.
+  const csv = [header, ...rows].map((row) => row.map(csvCell).join(";")).join("\r\n");
+  downloadFile(`${exportBaseName()}.csv`, `﻿${csv}`, "text/csv;charset=utf-8");
+}
+
+function csvCell(value) {
+  const text = String(value ?? "");
+  return /[";\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+}
+
+function exportBaseName() {
+  const name = state.cars.length === 1 ? state.cars[0].name || "mi-coche" : "coches";
+  const clean = name
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+  return `mantenimiento-${clean || "mi-coche"}-${toInputDate(new Date())}`;
+}
+
+function downloadFile(filename, content, type) {
+  const blob = new Blob([content], { type });
+  const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);
-  link.download = `mantenimiento-${cleanVehicleName}-${today}.json`;
+  link.download = filename;
   document.body.appendChild(link);
   link.click();
   link.remove();
@@ -198,26 +373,33 @@ async function importDataFile(event) {
 
   try {
     const data = JSON.parse(await readFileAsText(file));
-    const importedRecords = Array.isArray(data.records) ? data.records.map(normalizeRecord).filter(Boolean) : null;
 
-    if (!importedRecords) {
+    if (Array.isArray(data.cars)) {
+      // Archivo con todos los coches: reemplaza todo.
+      const cars = data.cars.map(normalizeCar).filter(Boolean);
+      if (!cars.length) throw new Error("El archivo no contiene ningún coche.");
+      const hasData = state.cars.some((car) => car.records.length);
+      if (hasData && !confirm("Cargar este archivo reemplazará todos los coches y mantenimientos guardados en este navegador.")) return;
+      state.cars = cars;
+      state.activeId = cars.some((car) => car.id === data.activeId) ? data.activeId : cars[0].id;
+      state.dirtySince = null;
+    } else if (Array.isArray(data.records)) {
+      // Archivo de la versión anterior (un solo coche): reemplaza el coche actual.
+      const car = activeCar();
+      if (car.records.length && !confirm(`Este archivo es de un solo coche. Cargarlo reemplazará los mantenimientos de "${carLabel(car)}".`)) return;
+      car.records = data.records.map(normalizeRecord).filter(Boolean);
+      if (typeof data.vehicleName === "string") car.name = data.vehicleName;
+      if (LOGOS.includes(data.logo)) car.logo = data.logo;
+    } else {
       throw new Error("El archivo no tiene el formato esperado.");
     }
 
-    if (records.length && !confirm("Cargar este archivo reemplazará los datos guardados en este navegador.")) {
-      importFileInput.value = "";
-      return;
-    }
-
-    records = importedRecords;
-    vehicleName.value = typeof data.vehicleName === "string" ? data.vehicleName : "";
-    localStorage.setItem(VEHICLE_KEY, vehicleName.value.trim());
-    if (LOGOS.includes(data.logo)) {
-      setLogo(data.logo);
-      localStorage.setItem(LOGO_KEY, data.logo);
-    }
-    saveRecords();
+    records = activeCar().records;
+    saveState(false);
+    expandedIds.clear();
     resetForm();
+    closeForm();
+    renderCar();
     render();
     alert("Archivo cargado correctamente.");
   } catch (error) {
@@ -240,6 +422,16 @@ function readFileAsText(file) {
   });
 }
 
+function normalizeCar(car) {
+  if (!car || typeof car !== "object") return null;
+  return {
+    id: typeof car.id === "string" && car.id ? car.id : crypto.randomUUID(),
+    name: typeof car.name === "string" ? car.name : "",
+    logo: LOGOS.includes(car.logo) ? car.logo : defaultLogo(),
+    records: Array.isArray(car.records) ? car.records.map(normalizeRecord).filter(Boolean) : [],
+  };
+}
+
 function normalizeRecord(record) {
   if (!record || typeof record !== "object" || !record.date || !record.type) return null;
 
@@ -255,6 +447,8 @@ function normalizeRecord(record) {
     notes: String(record.notes || ""),
   };
 }
+
+// ---------- Formulario ----------
 
 function resetForm() {
   form.reset();
@@ -321,6 +515,8 @@ function findKmInconsistency(record) {
   return "";
 }
 
+// ---------- Avisos ----------
+
 function currentKilometers() {
   return records.reduce((max, record) => Math.max(max, Number(record.kilometers || 0)), 0);
 }
@@ -372,34 +568,58 @@ function describeReminder({ record, daysLeft, kmLeft }) {
   return parts.join(" · ");
 }
 
+// Días que llevan los cambios sin guardarse en un archivo (null si no hay cambios pendientes).
+function unsavedDays() {
+  if (!state.dirtySince || !state.cars.some((car) => car.records.length)) return null;
+  return daysBetween(toInputDate(new Date(state.dirtySince)), toInputDate(new Date()));
+}
+
+// ---------- Pintado ----------
+
 function render() {
   records.sort((a, b) => b.date.localeCompare(a.date) || b.kilometers - a.kilometers);
   renderTypeFilter();
   renderSummary();
   renderAlerts();
   renderTable();
+  renderSpending();
+  renderBackupStatus();
 }
 
 function renderAlerts() {
   const pending = getReminders().filter((item) => item.status !== "ok");
-  alertsSection.hidden = !pending.length;
-  if (!pending.length) return;
+  const days = unsavedDays();
+  const backupDue = days !== null && days >= BACKUP_DAYS;
+  alertsSection.hidden = !pending.length && !backupDue;
+  if (alertsSection.hidden) return;
 
+  alertsHint.hidden = !pending.length;
   alertsHint.textContent = `Según los últimos kilómetros registrados: ${formatNumber(currentKilometers())} km.`;
-  alertList.innerHTML = pending
-    .map(
-      (item) => `
-        <li class="alert-item ${item.status}">
-          <div>
-            <strong>${escapeHtml(item.record.type)}</strong>
-            <span class="alert-status">${item.status === "overdue" ? "Vencido" : "Próximo"}</span>
-            <p>${escapeHtml(describeReminder(item))}</p>
-          </div>
-          <button class="secondary-button" type="button" data-type="${escapeHtml(item.record.type)}">Registrar</button>
-        </li>
-      `,
-    )
-    .join("");
+  const items = pending.map(
+    (item) => `
+      <li class="alert-item ${item.status}">
+        <div>
+          <strong>${escapeHtml(item.record.type)}</strong>
+          <span class="alert-status">${item.status === "overdue" ? "Vencido" : "Próximo"}</span>
+          <p>${escapeHtml(describeReminder(item))}</p>
+        </div>
+        <button class="secondary-button" type="button" data-type="${escapeHtml(item.record.type)}">Registrar</button>
+      </li>
+    `,
+  );
+  if (backupDue) {
+    items.push(`
+      <li class="alert-item soon">
+        <div>
+          <strong>Copia de seguridad</strong>
+          <span class="alert-status">Recomendado</span>
+          <p>Tienes cambios sin guardar en archivo desde hace ${plural(days, "día", "días")}. Si se borran los datos del navegador, se perderían.</p>
+        </div>
+        <button class="secondary-button" type="button" data-backup>Guardar archivo</button>
+      </li>
+    `);
+  }
+  alertList.innerHTML = items.join("");
 }
 
 function renderTypeFilter() {
@@ -486,6 +706,78 @@ function detailTemplate(record) {
   return `<tr class="detail-row"><td colspan="5">${content}</td></tr>`;
 }
 
+// Resumen de gastos del coche actual: barras por año y por tipo.
+function renderSpending() {
+  const withCost = records.filter((record) => Number(record.cost) > 0);
+  const total = withCost.reduce((sum, record) => sum + Number(record.cost), 0);
+
+  if (!withCost.length) {
+    spendingHint.textContent = "Sin gastos registrados";
+    spendingBody.innerHTML = `<p class="detail-empty">Cuando guardes mantenimientos con coste verás aquí el gasto por año y por tipo.</p>`;
+    return;
+  }
+
+  const years = withCost.map((record) => Number(record.date.slice(0, 4)));
+  const span = Math.max(new Date().getFullYear(), ...years) - Math.min(...years) + 1;
+  spendingHint.textContent = `${formatCurrency(total)} en total · media de ${formatCurrency(total / span)} al año`;
+
+  const byYear = groupCosts(withCost, (record) => record.date.slice(0, 4)).sort((a, b) => b.key.localeCompare(a.key));
+  const byType = groupCosts(withCost, (record) => record.type).sort((a, b) => b.total - a.total);
+
+  spendingBody.innerHTML = `
+    <div class="spending-block">
+      <h3>Por año</h3>
+      ${barList(byYear)}
+    </div>
+    <div class="spending-block">
+      <h3>Por tipo</h3>
+      ${barList(byType)}
+    </div>
+  `;
+}
+
+function groupCosts(list, keyOf) {
+  const groups = new Map();
+  list.forEach((record) => {
+    const key = keyOf(record);
+    const group = groups.get(key) || { key, total: 0, count: 0 };
+    group.total += Number(record.cost);
+    group.count += 1;
+    groups.set(key, group);
+  });
+  return [...groups.values()];
+}
+
+function barList(groups) {
+  const max = Math.max(...groups.map((group) => group.total));
+  return `
+    <ul class="bar-list">
+      ${groups
+        .map((group) => {
+          const detail = `${group.key}: ${formatCurrency(group.total)} en ${plural(group.count, "mantenimiento", "mantenimientos")}`;
+          return `
+            <li class="bar-row" title="${escapeHtml(detail)}">
+              <span class="bar-label">${escapeHtml(group.key)}</span>
+              <span class="bar-track"><span class="bar" style="width: ${Math.max((group.total / max) * 100, 2)}%"></span></span>
+              <span class="bar-value">${formatCurrency(group.total)}</span>
+            </li>
+          `;
+        })
+        .join("")}
+    </ul>
+  `;
+}
+
+function renderBackupStatus() {
+  const last = state.lastExportAt ? `Última copia: ${formatDate(toInputDate(new Date(state.lastExportAt)))}.` : "Aún no has guardado ninguna copia.";
+  const days = unsavedDays();
+  const pending = days === null ? "" : " Hay cambios que todavía no están en el archivo.";
+  backupStatus.textContent = last + pending;
+  backupStatus.classList.toggle("warn", days !== null && days >= BACKUP_DAYS);
+}
+
+// ---------- Utilidades ----------
+
 // Días desde la fecha "from" hasta "to" (ambas en formato AAAA-MM-DD).
 function daysBetween(from, to) {
   return Math.round((new Date(`${to}T00:00:00`) - new Date(`${from}T00:00:00`)) / 86400000);
@@ -508,13 +800,6 @@ function formatCurrency(value) {
 
 function formatNumber(value) {
   return new Intl.NumberFormat("es-ES").format(Number(value || 0));
-}
-
-function setLogo(file) {
-  const fallback = typeof DEFAULT_LOGO !== "undefined" && LOGOS.includes(DEFAULT_LOGO) ? DEFAULT_LOGO : LOGOS[0];
-  const logo = LOGOS.includes(file) ? file : fallback;
-  carLogo.value = logo;
-  carLogoImage.src = `assets/${logo}`;
 }
 
 // Fecha local en formato AAAA-MM-DD (toISOString usaría UTC y podría dar el día anterior).

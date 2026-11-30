@@ -3,7 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#247a5a" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#247a5a" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#12171c" media="(prefers-color-scheme: dark)" />
     <title>Mantenimiento de mi coche</title>
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
@@ -21,21 +23,31 @@
           <h1>Mantenimiento de mi coche</h1>
         </div>
         <div class="vehicle-card">
-          <button class="car-logo-button" id="carLogoButton" type="button" title="Cambiar imagen" aria-label="Cambiar imagen del coche" aria-controls="carLogoField" aria-expanded="false">
+          <button class="car-logo-button" id="carLogoButton" type="button" title="Imagen y coches" aria-label="Cambiar imagen o gestionar coches" aria-controls="carSettings" aria-expanded="false">
             <img class="car-logo" id="carLogoImage" src="" width="96" height="58" alt="" />
           </button>
           <div class="vehicle-fields">
-            <label>
+            <label id="carSelectField" hidden>
               <span>Coche</span>
+              <select id="carSelect"></select>
+            </label>
+            <label>
+              <span id="vehicleNameLabel">Coche</span>
               <input id="vehicleName" type="text" autocomplete="off" placeholder="Ej. Seat León 1.6 TDI" />
             </label>
-            <label id="carLogoField" hidden>
-              <span>Imagen</span>
-              <select id="carLogo">
-                <option value="car-logo.png">Daewoo</option>
-                <option value="opel-logo.png">Opel</option>
-              </select>
-            </label>
+            <div class="car-settings" id="carSettings" hidden>
+              <label>
+                <span>Imagen</span>
+                <select id="carLogo">
+                  <option value="car-logo.png">Daewoo</option>
+                  <option value="opel-logo.png">Opel</option>
+                </select>
+              </label>
+              <div class="car-settings-actions">
+                <button class="secondary-button" id="addCar" type="button">+ Añadir coche</button>
+                <button class="secondary-button danger" id="deleteCar" type="button">Borrar este coche</button>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -177,14 +189,24 @@
         </section>
       </div>
 
+      <details class="panel spending">
+        <summary>
+          <span class="summary-title">Gastos</span>
+          <span class="summary-hint" id="spendingHint"></span>
+        </summary>
+        <div class="spending-body" id="spendingBody"></div>
+      </details>
+
       <section class="backup-bar" aria-label="Archivo de datos">
         <div>
           <h2>Archivo de datos</h2>
-          <p>Guarda una copia JSON y cárgala en cualquier navegador para recuperar tu coche y el historial.</p>
+          <p>Guarda una copia y cárgala en cualquier navegador para recuperar tus coches y el historial. El CSV sirve para abrirlo en Excel, pero no se puede volver a cargar.</p>
+          <p class="backup-status" id="backupStatus"></p>
         </div>
         <div class="backup-actions">
           <button class="secondary-button" id="exportData" type="button">Guardar archivo</button>
           <button class="secondary-button" id="importData" type="button">Cargar archivo</button>
+          <button class="secondary-button" id="exportCsv" type="button">Exportar CSV</button>
           <input class="visually-hidden" id="importFile" type="file" accept="application/json,.json" />
         </div>
       </section>
