@@ -513,6 +513,28 @@ h2 {
   font-weight: 400;
 }
 
+.input-with-action {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+}
+
+.input-with-action input {
+  flex: 1;
+}
+
+.clear-button {
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 6px;
+  background: var(--delete-bg);
+  color: var(--red);
+  cursor: pointer;
+  padding: 0 10px;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
 .field-hint {
   margin: 8px 0 0;
   color: var(--green);

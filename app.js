@@ -29,6 +29,7 @@ const typeInput = document.querySelector("#type");
 const placeInput = document.querySelector("#place");
 const costInput = document.querySelector("#cost");
 const nextDateInput = document.querySelector("#nextDate");
+const clearNextDateButton = document.querySelector("#clearNextDate");
 // Km que deben pasar desde este mantenimiento; se guarda como km absoluto (nextKm).
 const kmIntervalInput = document.querySelector("#kmInterval");
 const kmIntervalHint = document.querySelector("#kmIntervalHint");
@@ -219,6 +220,14 @@ form.addEventListener("submit", (event) => {
 
 kilometersInput.addEventListener("input", updateKmIntervalHint);
 kmIntervalInput.addEventListener("input", updateKmIntervalHint);
+nextDateInput.addEventListener("input", updateClearNextDate);
+nextDateInput.addEventListener("change", updateClearNextDate);
+clearNextDateButton.addEventListener("click", (event) => {
+  event.preventDefault();
+  nextDateInput.value = "";
+  updateClearNextDate();
+  nextDateInput.focus();
+});
 searchInput.addEventListener("input", render);
 typeFilter.addEventListener("change", render);
 clearFormButton.addEventListener("click", resetForm);
@@ -492,6 +501,12 @@ function resetForm() {
   dateInput.value = toInputDate(new Date());
   document.querySelector("#formTitle").textContent = "Nuevo mantenimiento";
   updateKmIntervalHint();
+  updateClearNextDate();
+}
+
+// El botón "Quitar" solo se muestra si hay fecha de próximo aviso.
+function updateClearNextDate() {
+  clearNextDateButton.hidden = !nextDateInput.value;
 }
 
 // Km absolutos a los que avisar: km del mantenimiento + km indicados (0 = sin aviso por km).
@@ -515,6 +530,7 @@ function fillForm(item) {
   placeInput.value = item.place;
   costInput.value = item.cost || "";
   nextDateInput.value = item.nextDate || "";
+  updateClearNextDate();
   kmIntervalInput.value = item.nextKm > item.kilometers ? item.nextKm - item.kilometers : "";
   updateKmIntervalHint();
   notesInput.value = item.notes;

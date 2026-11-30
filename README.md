@@ -34,5 +34,5 @@ Con **Guardar archivo** se descarga una copia en JSON con todos los coches, y co
 
 Es una web estática sin dependencias ni compilación. GitHub Pages publica la rama `main`, así que basta con subir los cambios a esa rama.
 
-Cada vez que se cambie algún archivo, sube la versión de `CACHE_NAME` en `service-worker.js` (`mi-coche-v9` → `mi-coche-v10`…) para que los móviles donde ya está instalada descarguen la versión nueva.
+Cada vez que se cambie algún archivo, sube la versión de `CACHE_NAME` en `service-worker.js` (`mi-coche-v10` → `mi-coche-v11`…) para que los móviles donde ya está instalada descarguen la versión nueva.
 
