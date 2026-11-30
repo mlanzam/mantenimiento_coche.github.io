@@ -3,4 +3,4 @@
 
 // Imagen que se muestra mientras no se elija otra en la app.
 // Valores posibles: "car-logo.png" (Daewoo), "opel-logo.png" (Opel) o "fiat-logo.jpg" (Fiat).
-const DEFAULT_LOGO = "car-logo.png";
+const DEFAULT_LOGO = "fiat-logo.jpg";
