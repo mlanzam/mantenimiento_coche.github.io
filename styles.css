@@ -11,6 +11,9 @@
   --blue: #2f5f9f;
   --yellow: #f2c45a;
   --red: #c65353;
+  --red-soft: #fbeaea;
+  --orange: #c97a12;
+  --orange-soft: #fdf1df;
   --shadow: 0 16px 36px rgba(30, 38, 48, 0.1);
 }
 
@@ -126,6 +129,146 @@ h2 {
 
 .metric strong.overdue {
   color: var(--red);
+}
+
+.metric strong.soon {
+  color: var(--orange);
+}
+
+.alerts {
+  margin-bottom: 18px;
+  border: 1px solid rgba(219, 225, 231, 0.85);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: var(--shadow);
+  padding: 16px 18px;
+}
+
+.alerts > p {
+  margin: 4px 0 12px;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.alerts ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.alert-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-left: 5px solid var(--orange);
+  border-radius: 6px;
+  background: var(--orange-soft);
+  padding: 10px 12px;
+}
+
+.alert-item.overdue {
+  border-left-color: var(--red);
+  background: var(--red-soft);
+}
+
+.alert-item p {
+  margin: 4px 0 0;
+  font-size: 0.92rem;
+}
+
+.alert-status {
+  margin-left: 6px;
+  border-radius: 999px;
+  background: var(--orange);
+  color: #fff;
+  padding: 2px 8px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.alert-item.overdue .alert-status {
+  background: var(--red);
+}
+
+.reminder-fields {
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 10px 12px 12px;
+}
+
+.reminder-fields legend {
+  padding: 0 4px;
+  color: var(--ink);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.reminder-fields small {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.record-row {
+  cursor: pointer;
+}
+
+.record-row:hover,
+.record-row.expanded {
+  background: #f8fafb;
+}
+
+.record-row:focus-visible {
+  outline: 3px solid rgba(36, 122, 90, 0.35);
+  outline-offset: -3px;
+}
+
+.expand-icon {
+  display: inline-block;
+  width: 14px;
+  color: var(--muted);
+  transition: transform 0.15s;
+}
+
+.record-row.expanded .expand-icon {
+  transform: rotate(90deg);
+}
+
+.detail-row td {
+  background: #f8fafb;
+  padding-top: 4px;
+}
+
+.detail-row dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px 18px;
+  margin: 0;
+}
+
+.detail-row dt {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.detail-row dd {
+  margin: 3px 0 0;
+}
+
+.detail-row .notes {
+  white-space: pre-wrap;
+}
+
+.detail-empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
 }
 
 .car-logo {
@@ -476,8 +619,107 @@ th {
     padding: 14px;
   }
 
+  /* En móvil cada registro se muestra como una tarjeta. */
   table {
-    min-width: 480px;
+    min-width: 0;
+  }
+
+  thead {
+    display: none;
+  }
+
+  tbody,
+  tbody tr,
+  tbody td {
+    display: block;
+  }
+
+  tbody td {
+    padding: 0;
+    border: 0;
+  }
+
+  .record-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+    grid-template-areas:
+      "type type actions"
+      "date km cost";
+    gap: 10px 8px;
+    margin-bottom: 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+    padding: 12px;
+  }
+
+  .record-row.expanded {
+    margin-bottom: 0;
+    border-bottom: 0;
+    border-radius: 8px 8px 0 0;
+  }
+
+  .cell-type {
+    grid-area: type;
+  }
+
+  .cell-actions {
+    grid-area: actions;
+  }
+
+  .cell-date,
+  .cell-km,
+  .cell-cost {
+    font-size: 0.95rem;
+  }
+
+  .cell-date {
+    grid-area: date;
+  }
+
+  .cell-km {
+    grid-area: km;
+  }
+
+  .cell-cost {
+    grid-area: cost;
+    text-align: right;
+    font-weight: 800;
+  }
+
+  .record-row td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .detail-row {
+    margin-bottom: 10px;
+    border: 1px solid var(--line);
+    border-top: 0;
+    border-radius: 0 0 8px 8px;
+    background: #f8fafb;
+  }
+
+  .detail-row td {
+    padding: 0 12px 12px;
+  }
+
+  .empty-state {
+    padding: 24px 10px;
+  }
+
+  .alert-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .alert-item .secondary-button {
+    min-height: 36px;
   }
 
   .vehicle-card {

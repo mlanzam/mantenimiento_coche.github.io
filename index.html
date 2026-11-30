@@ -59,6 +59,12 @@
         </article>
       </section>
 
+      <section class="alerts" id="alerts" aria-labelledby="alertsTitle" hidden>
+        <h2 id="alertsTitle">Avisos</h2>
+        <p id="alertsHint"></p>
+        <ul id="alertList"></ul>
+      </section>
+
       <div class="workspace" id="workspace">
         <section class="panel form-panel" id="formPanel" aria-labelledby="formTitle" hidden>
           <div class="panel-heading">
@@ -87,34 +93,43 @@
               </label>
             </div>
 
-            <label>
-              <span>Tipo</span>
-              <select id="type" required>
-                <option value="Aceite y filtros">Aceite y filtros</option>
-                <option value="Neumáticos">Neumáticos</option>
-                <option value="Frenos">Frenos</option>
-                <option value="ITV">ITV</option>
-                <option value="Batería">Batería</option>
-                <option value="Correa">Correa</option>
-                <option value="Otro">Otro</option>
-              </select>
-            </label>
+            <div class="field-row">
+              <label>
+                <span>Tipo</span>
+                <select id="type" required>
+                  <option value="Aceite y filtros">Aceite y filtros</option>
+                  <option value="Neumáticos">Neumáticos</option>
+                  <option value="Frenos">Frenos</option>
+                  <option value="ITV">ITV</option>
+                  <option value="Batería">Batería</option>
+                  <option value="Correa">Correa</option>
+                  <option value="Otro">Otro</option>
+                </select>
+              </label>
+              <label>
+                <span>Coste</span>
+                <input id="cost" type="number" min="0" step="0.01" placeholder="0,00" />
+              </label>
+            </div>
 
             <label>
               <span>Taller o lugar</span>
               <input id="place" type="text" autocomplete="off" placeholder="Nombre del taller" />
             </label>
 
-            <div class="field-row">
-              <label>
-                <span>Coste</span>
-                <input id="cost" type="number" min="0" step="0.01" placeholder="0,00" />
-              </label>
-              <label>
-                <span>Próximo aviso</span>
-                <input id="nextDate" type="date" />
-              </label>
-            </div>
+            <fieldset class="reminder-fields">
+              <legend>Próximo aviso <small>(rellena uno o los dos)</small></legend>
+              <div class="field-row">
+                <label>
+                  <span>Fecha</span>
+                  <input id="nextDate" type="date" />
+                </label>
+                <label>
+                  <span>A los km</span>
+                  <input id="nextKm" type="number" min="0" step="1" placeholder="140000" />
+                </label>
+              </div>
+            </fieldset>
 
             <label>
               <span>Notas</span>
