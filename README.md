@@ -25,10 +25,10 @@ Los registros se guardan solo en el navegador del dispositivo (`localStorage`); 
 | `manifest.webmanifest` | Nombre, colores e iconos de la app instalada |
 | `service-worker.js` | Caché para el uso sin conexión |
 | `icon*.png`, `icon.svg`, `apple-touch-icon.png` | Iconos |
-| `assets/` | Logos |
+| `assets/` | Imágenes del coche (se eligen en la app junto al nombre) |
 
 ## Publicar cambios
 
 Es una web estática sin dependencias ni compilación: basta con subir los cambios a la rama que GitHub Pages tiene configurada para publicar.
 
-Cada vez que se cambie algún archivo, sube la versión de `CACHE_NAME` en `service-worker.js` (`mi-coche-v2` → `mi-coche-v3`…) para que los móviles donde ya está instalada descarguen la versión nueva.
+Cada vez que se cambie algún archivo, sube la versión de `CACHE_NAME` en `service-worker.js` (`mi-coche-v3` → `mi-coche-v4`…) para que los móviles donde ya está instalada descarguen la versión nueva.

@@ -1,9 +1,13 @@
 const STORAGE_KEY = "car-maintenance-records";
 const VEHICLE_KEY = "car-maintenance-vehicle";
+const LOGO_KEY = "car-maintenance-logo";
+const LOGOS = ["car-logo.png", "opel-logo.png"];
 
 const form = document.querySelector("#maintenanceForm");
 const recordId = document.querySelector("#recordId");
 const vehicleName = document.querySelector("#vehicleName");
+const carLogo = document.querySelector("#carLogo");
+const carLogoImage = document.querySelector("#carLogoImage");
 const dateInput = document.querySelector("#date");
 const kilometersInput = document.querySelector("#kilometers");
 const typeInput = document.querySelector("#type");
@@ -31,9 +35,15 @@ const emptyHint = document.querySelector("#emptyHint");
 
 let records = loadRecords();
 
-dateInput.valueAsDate = new Date();
+dateInput.value = toInputDate(new Date());
 vehicleName.value = localStorage.getItem(VEHICLE_KEY) || "";
+setLogo(localStorage.getItem(LOGO_KEY));
 render();
+
+carLogo.addEventListener("change", () => {
+  setLogo(carLogo.value);
+  localStorage.setItem(LOGO_KEY, carLogo.value);
+});
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
@@ -119,6 +129,7 @@ function exportDataFile() {
     version: 1,
     exportedAt: new Date().toISOString(),
     vehicleName: vehicleName.value.trim(),
+    logo: carLogo.value,
     records,
   };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
@@ -154,6 +165,10 @@ async function importDataFile(event) {
     records = importedRecords;
     vehicleName.value = typeof data.vehicleName === "string" ? data.vehicleName : "";
     localStorage.setItem(VEHICLE_KEY, vehicleName.value.trim());
+    if (LOGOS.includes(data.logo)) {
+      setLogo(data.logo);
+      localStorage.setItem(LOGO_KEY, data.logo);
+    }
     saveRecords();
     resetForm();
     render();
@@ -196,7 +211,7 @@ function normalizeRecord(record) {
 function resetForm() {
   form.reset();
   recordId.value = "";
-  dateInput.valueAsDate = new Date();
+  dateInput.value = toInputDate(new Date());
   document.querySelector("#formTitle").textContent = "Nuevo mantenimiento";
 }
 
@@ -246,13 +261,23 @@ function renderTypeFilter() {
 function renderSummary() {
   const total = records.reduce((sum, record) => sum + Number(record.cost || 0), 0);
   const latest = records[0];
-  const upcoming = records
+  // Solo cuenta el aviso del mantenimiento más reciente de cada tipo:
+  // si se hizo uno nuevo, el aviso del anterior ya está atendido.
+  const latestByType = new Map();
+  records.forEach((record) => {
+    if (!latestByType.has(record.type)) latestByType.set(record.type, record);
+  });
+  const upcoming = [...latestByType.values()]
     .filter((record) => record.nextDate)
-    .sort((a, b) => new Date(a.nextDate) - new Date(b.nextDate))[0];
+    .sort((a, b) => a.nextDate.localeCompare(b.nextDate))[0];
+  const overdue = Boolean(upcoming && upcoming.nextDate < toInputDate(new Date()));
 
   totalCost.textContent = formatCurrency(total);
   lastService.textContent = latest ? formatDate(latest.date) : "Sin datos";
-  nextReminder.textContent = upcoming ? formatDate(upcoming.nextDate) : "Sin datos";
+  nextReminder.textContent = upcoming
+    ? `${formatDate(upcoming.nextDate)} · ${upcoming.type}${overdue ? " (vencido)" : ""}`
+    : "Sin datos";
+  nextReminder.classList.toggle("overdue", overdue);
   recordCount.textContent = records.length;
 }
 
@@ -312,8 +337,16 @@ function formatNumber(value) {
   return new Intl.NumberFormat("es-ES").format(Number(value || 0));
 }
 
+function setLogo(file) {
+  const logo = LOGOS.includes(file) ? file : LOGOS[0];
+  carLogo.value = logo;
+  carLogoImage.src = `assets/${logo}`;
+}
+
+// Fecha local en formato AAAA-MM-DD (toISOString usaría UTC y podría dar el día anterior).
 function toInputDate(date) {
-  return date.toISOString().slice(0, 10);
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
 function escapeHtml(value) {

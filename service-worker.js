@@ -1,5 +1,5 @@
 // Sube este número cada vez que publiques cambios para forzar la actualización.
-const CACHE_NAME = "mi-coche-v2";
+const CACHE_NAME = "mi-coche-v3";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -10,6 +10,7 @@ const APP_FILES = [
   "./icon-192.png",
   "./icon-512.png",
   "./apple-touch-icon.png",
+  "./assets/car-logo.png",
   "./assets/opel-logo.png",
 ];
 

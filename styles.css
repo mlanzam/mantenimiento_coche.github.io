@@ -93,6 +93,22 @@ h2 {
   border-radius: 8px;
 }
 
+.vehicle-fields {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.vehicle-fields select,
+.vehicle-fields input {
+  min-height: 38px;
+  padding: 7px 10px;
+}
+
+.metric strong.overdue {
+  color: var(--red);
+}
+
 .car-logo {
   display: block;
   width: 96px;
