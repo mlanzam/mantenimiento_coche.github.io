@@ -93,6 +93,25 @@ h2 {
   border-radius: 8px;
 }
 
+.car-logo-button {
+  display: block;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.car-logo-button:hover .car-logo,
+.car-logo-button[aria-expanded="true"] .car-logo {
+  opacity: 0.8;
+}
+
+.car-logo-button:focus-visible {
+  outline: 3px solid rgba(36, 122, 90, 0.35);
+  outline-offset: 2px;
+}
+
 .vehicle-fields {
   display: grid;
   gap: 10px;

@@ -8,6 +8,8 @@ const recordId = document.querySelector("#recordId");
 const vehicleName = document.querySelector("#vehicleName");
 const carLogo = document.querySelector("#carLogo");
 const carLogoImage = document.querySelector("#carLogoImage");
+const carLogoButton = document.querySelector("#carLogoButton");
+const carLogoField = document.querySelector("#carLogoField");
 const dateInput = document.querySelector("#date");
 const kilometersInput = document.querySelector("#kilometers");
 const typeInput = document.querySelector("#type");
@@ -43,7 +45,18 @@ render();
 carLogo.addEventListener("change", () => {
   setLogo(carLogo.value);
   localStorage.setItem(LOGO_KEY, carLogo.value);
+  showLogoPicker(false);
 });
+
+carLogoButton.addEventListener("click", () => {
+  showLogoPicker(carLogoField.hidden);
+});
+
+function showLogoPicker(show) {
+  carLogoField.hidden = !show;
+  carLogoButton.setAttribute("aria-expanded", String(show));
+  if (show) carLogo.focus();
+}
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
@@ -338,7 +351,8 @@ function formatNumber(value) {
 }
 
 function setLogo(file) {
-  const logo = LOGOS.includes(file) ? file : LOGOS[0];
+  const fallback = typeof DEFAULT_LOGO !== "undefined" && LOGOS.includes(DEFAULT_LOGO) ? DEFAULT_LOGO : LOGOS[0];
+  const logo = LOGOS.includes(file) ? file : fallback;
   carLogo.value = logo;
   carLogoImage.src = `assets/${logo}`;
 }

@@ -1,9 +1,10 @@
 // Sube este número cada vez que publiques cambios para forzar la actualización.
-const CACHE_NAME = "mi-coche-v3";
+const CACHE_NAME = "mi-coche-v4";
 const APP_FILES = [
   "./",
   "./index.html",
   "./styles.css",
+  "./config.js",
   "./app.js",
   "./manifest.webmanifest",
   "./icon.svg",
