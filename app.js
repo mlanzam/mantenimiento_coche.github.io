@@ -15,6 +15,10 @@ const tableBody = document.querySelector("#recordsTable");
 const searchInput = document.querySelector("#search");
 const typeFilter = document.querySelector("#typeFilter");
 const clearFormButton = document.querySelector("#clearForm");
+const workspace = document.querySelector("#workspace");
+const formPanel = document.querySelector("#formPanel");
+const openFormButton = document.querySelector("#openForm");
+const closeFormButton = document.querySelector("#closeForm");
 const exportDataButton = document.querySelector("#exportData");
 const importDataButton = document.querySelector("#importData");
 const importFileInput = document.querySelector("#importFile");
@@ -51,6 +55,7 @@ form.addEventListener("submit", (event) => {
 
   saveRecords();
   resetForm();
+  closeForm();
   render();
 });
 
@@ -61,6 +66,14 @@ vehicleName.addEventListener("input", () => {
 searchInput.addEventListener("input", render);
 typeFilter.addEventListener("change", render);
 clearFormButton.addEventListener("click", resetForm);
+openFormButton.addEventListener("click", () => {
+  resetForm();
+  openForm();
+});
+closeFormButton.addEventListener("click", () => {
+  resetForm();
+  closeForm();
+});
 exportDataButton.addEventListener("click", exportDataFile);
 importDataButton.addEventListener("click", () => importFileInput.click());
 importFileInput.addEventListener("change", importDataFile);
@@ -195,7 +208,23 @@ function fillForm(item) {
   nextDateInput.value = item.nextDate || "";
   notesInput.value = item.notes;
   document.querySelector("#formTitle").textContent = "Editar mantenimiento";
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  openForm();
+}
+
+function openForm() {
+  formPanel.hidden = false;
+  workspace.classList.add("form-open");
+  openFormButton.hidden = true;
+  openFormButton.setAttribute("aria-expanded", "true");
+  formPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+  dateInput.focus({ preventScroll: true });
+}
+
+function closeForm() {
+  formPanel.hidden = true;
+  workspace.classList.remove("form-open");
+  openFormButton.hidden = false;
+  openFormButton.setAttribute("aria-expanded", "false");
 }
 
 function render() {

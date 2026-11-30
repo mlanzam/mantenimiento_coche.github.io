@@ -202,6 +202,30 @@ textarea:focus {
   min-width: 0;
 }
 
+.workspace:not(.form-open) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.form-panel {
+  animation: panel-in 0.2s ease-out;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+.heading-buttons {
+  display: flex;
+  gap: 8px;
+}
+
 .panel {
   max-width: 100%;
   min-width: 0;

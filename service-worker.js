@@ -1,4 +1,4 @@
-const CACHE_NAME = "mi-coche-v1";
+const CACHE_NAME = "mi-coche-v2";
 const APP_FILES = [
   "./",
   "./index.html",

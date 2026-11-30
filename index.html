@@ -44,13 +44,18 @@
         </article>
       </section>
 
-      <div class="workspace">
-        <section class="panel form-panel" aria-labelledby="formTitle">
+      <div class="workspace" id="workspace">
+        <section class="panel form-panel" id="formPanel" aria-labelledby="formTitle" hidden>
           <div class="panel-heading">
             <h2 id="formTitle">Nuevo mantenimiento</h2>
-            <button class="icon-button" id="clearForm" type="button" title="Limpiar formulario" aria-label="Limpiar formulario">
-              <span aria-hidden="true">↺</span>
-            </button>
+            <div class="heading-buttons">
+              <button class="icon-button" id="clearForm" type="button" title="Limpiar formulario" aria-label="Limpiar formulario">
+                <span aria-hidden="true">↺</span>
+              </button>
+              <button class="icon-button" id="closeForm" type="button" title="Cerrar" aria-label="Cerrar formulario">
+                <span aria-hidden="true">×</span>
+              </button>
+            </div>
           </div>
 
           <form id="maintenanceForm">
@@ -114,6 +119,7 @@
               <p id="emptyHint">Guarda tu primer mantenimiento para verlo aquí.</p>
             </div>
             <div class="tools">
+              <button class="primary-button" id="openForm" type="button" aria-controls="formPanel" aria-expanded="false">+ Nuevo mantenimiento</button>
               <label class="search-box">
                 <span class="visually-hidden">Buscar</span>
                 <input id="search" type="search" placeholder="Buscar" />
