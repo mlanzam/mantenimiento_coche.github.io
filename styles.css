@@ -384,6 +384,13 @@ h2 {
   font-weight: 400;
 }
 
+.field-hint {
+  margin: 8px 0 0;
+  color: var(--green);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
 .record-row {
   cursor: pointer;
 }

@@ -29,7 +29,9 @@ const typeInput = document.querySelector("#type");
 const placeInput = document.querySelector("#place");
 const costInput = document.querySelector("#cost");
 const nextDateInput = document.querySelector("#nextDate");
-const nextKmInput = document.querySelector("#nextKm");
+// Km que deben pasar desde este mantenimiento; se guarda como km absoluto (nextKm).
+const kmIntervalInput = document.querySelector("#kmInterval");
+const kmIntervalHint = document.querySelector("#kmIntervalHint");
 const notesInput = document.querySelector("#notes");
 const alertsSection = document.querySelector("#alerts");
 const alertsHint = document.querySelector("#alertsHint");
@@ -167,7 +169,7 @@ form.addEventListener("submit", (event) => {
     place: placeInput.value.trim(),
     cost: Number(costInput.value || 0),
     nextDate: nextDateInput.value,
-    nextKm: Number(nextKmInput.value || 0),
+    nextKm: targetKm(),
     notes: notesInput.value.trim(),
   };
 
@@ -187,6 +189,8 @@ form.addEventListener("submit", (event) => {
   render();
 });
 
+kilometersInput.addEventListener("input", updateKmIntervalHint);
+kmIntervalInput.addEventListener("input", updateKmIntervalHint);
 searchInput.addEventListener("input", render);
 typeFilter.addEventListener("change", render);
 clearFormButton.addEventListener("click", resetForm);
@@ -216,6 +220,10 @@ alertList.addEventListener("click", (event) => {
   if (!button) return;
   resetForm();
   typeInput.value = button.dataset.type;
+  // Propone el mismo intervalo de km que el último mantenimiento de ese tipo.
+  const previous = records.find((record) => record.type === button.dataset.type);
+  if (previous?.nextKm > previous?.kilometers) kmIntervalInput.value = previous.nextKm - previous.kilometers;
+  updateKmIntervalHint();
   openForm();
 });
 
@@ -455,6 +463,20 @@ function resetForm() {
   recordId.value = "";
   dateInput.value = toInputDate(new Date());
   document.querySelector("#formTitle").textContent = "Nuevo mantenimiento";
+  updateKmIntervalHint();
+}
+
+// Km absolutos a los que avisar: km del mantenimiento + km indicados (0 = sin aviso por km).
+function targetKm() {
+  const interval = Number(kmIntervalInput.value || 0);
+  return interval > 0 ? Number(kilometersInput.value || 0) + interval : 0;
+}
+
+function updateKmIntervalHint() {
+  const interval = Number(kmIntervalInput.value || 0);
+  const km = Number(kilometersInput.value || 0);
+  kmIntervalHint.hidden = !(interval > 0 && km > 0);
+  kmIntervalHint.textContent = kmIntervalHint.hidden ? "" : `Avisará al llegar a ${formatNumber(km + interval)} km.`;
 }
 
 function fillForm(item) {
@@ -465,7 +487,8 @@ function fillForm(item) {
   placeInput.value = item.place;
   costInput.value = item.cost || "";
   nextDateInput.value = item.nextDate || "";
-  nextKmInput.value = item.nextKm || "";
+  kmIntervalInput.value = item.nextKm > item.kilometers ? item.nextKm - item.kilometers : "";
+  updateKmIntervalHint();
   notesInput.value = item.notes;
   document.querySelector("#formTitle").textContent = "Editar mantenimiento";
   openForm();
@@ -696,7 +719,11 @@ function detailTemplate(record) {
   const items = [];
   if (record.place) items.push(["Taller o lugar", escapeHtml(record.place)]);
   if (record.nextDate) items.push(["Próximo aviso (fecha)", formatDate(record.nextDate)]);
-  if (record.nextKm) items.push(["Próximo aviso (km)", `${formatNumber(record.nextKm)} km`]);
+  if (record.nextKm) {
+    const interval = record.nextKm - record.kilometers;
+    const after = interval > 0 ? ` (${formatNumber(interval)} km después de este)` : "";
+    items.push(["Próximo aviso (km)", `a los ${formatNumber(record.nextKm)} km${after}`]);
+  }
   if (record.notes) items.push(["Notas", `<span class="notes">${escapeHtml(record.notes)}</span>`]);
 
   const content = items.length
