@@ -81,6 +81,8 @@ tableBody.addEventListener("click", (event) => {
   }
 
   if (button.dataset.action === "delete") {
+    const label = `${item.type} del ${formatDate(item.date)}`;
+    if (!confirm(`¿Borrar el mantenimiento "${label}"? No se puede deshacer.`)) return;
     records = records.filter((record) => record.id !== item.id);
     saveRecords();
     render();
